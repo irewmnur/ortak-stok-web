@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Forum HM Stok Takibi</title>
+
+  <!-- PWA & Full-Screen Meta Tags (iOS Safari & Android Chrome) -->
+  <meta name="theme-color" content="#0c1118" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Forum HM Stok Takibi" />
+  <meta name="format-detection" content="telephone=no" />
+
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sticky Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="title-group">
+          <h1 class="app-title">Forum HM Stok Takibi</h1>
+          <span id="syncStatus" class="sync-badge" aria-live="polite">
+            <span class="sync-dot"></span>
+            <span class="sync-text">Bağlanıyor</span>
+          </span>
+        </div>
+        <button
+          id="openAddProductBtn"
+          type="button"
+          class="add-product-btn"
+          aria-label="Yeni Ürün Ekle"
+          title="Yeni Ürün Ekle"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Prominent Ortak Notlar Button -->
+      <section class="notes-banner-wrap" aria-label="Ortak Notlar">
+        <button id="openNotesBtn" type="button" class="notes-banner-btn">
+          <span class="notes-banner-left">
+            <span class="notes-icon-wrap" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M8 7h8M8 11h8M8 15h5M6 3h12a2 2 0 0 1 2 2v14l-4-3H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <span class="notes-banner-label">Ortak Notlar</span>
+          </span>
+          <span class="notes-banner-right">
+            <span id="notesCountBadge" class="notes-count-badge hidden">0</span>
+            <svg class="chevron-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </button>
+      </section>
+
+      <!-- Error Alert -->
+      <div id="errorBanner" class="error-banner hidden" role="alert">
+        <span id="errorBannerText"></span>
+        <button id="dismissErrorBtn" type="button" class="error-close-btn" aria-label="Hatayı kapat">×</button>
+      </div>
+
+      <!-- Loading State -->
+      <div id="loadingState" class="loading-state">
+        <div class="spinner" aria-hidden="true"></div>
+        <p>Stoklar yükleniyor…</p>
+      </div>
+
+      <!-- Categories & Products -->
+      <div id="categoriesContainer" class="categories-container"></div>
+    </main>
+  </div>
+
+  <!-- Yeni Ürün Ekle / Düzenle Modal -->
+  <div id="productFormModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="productFormTitle">
+    <div class="modal-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <button id="cancelProductFormBtn" type="button" class="modal-text-btn">İptal</button>
+        <h2 id="productFormTitle" class="modal-title">Yeni Ürün Ekle</h2>
+        <button id="saveProductBtn" type="submit" form="productForm" class="modal-text-btn primary" disabled>Kaydet</button>
+      </div>
+      <form id="productForm" class="modal-body" novalidate>
+        <div class="form-card">
+          <div class="form-field">
+            <label for="productNameInput" class="field-label">Ürün Adı</label>
+            <input
+              id="productNameInput"
+              type="text"
+              class="steel-input"
+              placeholder="Örn: Tavuk Kanat"
+              autocomplete="off"
+              maxlength="80"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <span class="field-label">Kategori</span>
+            <div id="categorySelector" class="category-pills" role="radiogroup" aria-label="Kategori seçin"></div>
+            <div id="newCategoryWrap" class="new-category-wrap hidden">
+              <label for="newCategoryInput" class="field-sublabel">Yeni Kategori Adı</label>
+              <input
+                id="newCategoryInput"
+                type="text"
+                class="steel-input"
+                placeholder="Örn: Soslar, Şarküteri, Meze…"
+                autocomplete="off"
+                maxlength="50"
+              />
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ortak Notlar Modal -->
+  <div id="notesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="notesModalTitle">
+    <div class="modal-sheet modal-sheet-tall">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="modal-header">
+        <span class="modal-header-spacer"></span>
+        <h2 id="notesModalTitle" class="modal-title">Ortak Notlar</h2>
+        <button id="closeNotesBtn" type="button" class="modal-text-btn primary">Kapat</button>
+      </div>
+
+      <div class="modal-body notes-modal-body">
+        <section class="notes-section">
+          <h3 class="section-heading">Yeni Not</h3>
+          <form id="addNoteForm" class="note-compose-card" novalidate>
+            <input
+              id="noteAuthorInput"
+              type="text"
+              class="steel-input"
+              placeholder="Adınız"
+              autocomplete="name"
+              maxlength="40"
+              required
+            />
+            <textarea
+              id="noteContentInput"
+              class="steel-input steel-textarea"
+              placeholder="Notunuzu yazın…"
+              rows="3"
+              maxlength="500"
+              required
+            ></textarea>
+            <button id="sendNoteBtn" type="submit" class="send-note-btn" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>Gönder</span>
+            </button>
+          </form>
+        </section>
+
+        <section class="notes-section">
+          <h3 class="section-heading">Notlar</h3>
+          <div id="notesList" class="notes-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Basılı Tutma (Long Press) İşlem Menüsü -->
+  <div id="productActionModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="productActionTitle">
+    <div class="action-sheet">
+      <div class="modal-handle" aria-hidden="true"></div>
+      <div class="action-sheet-header">
+        <span id="productActionCategory" class="action-sheet-category"></span>
+        <h2 id="productActionTitle" class="action-sheet-title"></h2>
+      </div>
+      <div class="action-sheet-buttons">
+        <button id="actionEditProductBtn" type="button" class="action-sheet-btn edit">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 20h9M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4 12.5-12.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Düzenle</span>
+        </button>
+        <button id="actionDeleteProductBtn" type="button" class="action-sheet-btn danger">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Sil</span>
+        </button>
+      </div>
+      <button id="actionCancelBtn" type="button" class="action-sheet-cancel">Vazgeç</button>
+    </div>
+  </div>
+
+  <!-- Silme Onay Modalı -->
+  <div id="deleteConfirmModal" class="modal-backdrop hidden" role="alertdialog" aria-modal="true" aria-labelledby="deleteConfirmTitle" aria-describedby="deleteConfirmDesc">
+    <div class="confirm-dialog">
+      <h2 id="deleteConfirmTitle" class="confirm-title">Ürünü Sil</h2>
+      <p id="deleteConfirmDesc" class="confirm-desc"></p>
+      <div class="confirm-actions">
+        <button id="cancelDeleteBtn" type="button" class="confirm-btn cancel">Vazgeç</button>
+        <button id="confirmDeleteBtn" type="button" class="confirm-btn danger">Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
